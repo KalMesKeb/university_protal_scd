@@ -1,0 +1,40 @@
+@startuml deployment
+title Deployment: one container per deployable component
+skinparam shadowing false
+left to right direction
+actor "Browser" as U
+node "Docker network" {
+  [gateway (nginx) :8080] as G
+  frame "static containers" { 
+    [shell]
+    [design-system]
+    [courses-mfe]
+    [grades-mfe]
+    [payments-mfe]
+  }
+  frame "service containers (own volume each)" {
+    [identity]
+    [academic]
+    [payments]
+    [notifications]
+    [reports]
+  }
+  database redis
+  [mailpit]
+}
+U --> G
+G --> shell
+G --> [design-system]
+G --> [courses-mfe]
+G --> [grades-mfe]
+G --> [payments-mfe]
+G --> identity
+G --> academic
+G --> payments
+G --> notifications
+G --> reports
+academic --> redis
+payments --> redis
+notifications --> redis
+notifications --> mailpit
+@enduml

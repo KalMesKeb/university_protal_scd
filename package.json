@@ -1,0 +1,41 @@
+{
+  "name": "university-portal",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared/*",
+    "services/*",
+    "frontend/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs && node tools/dev.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"tests/unit/*.test.ts\" \"tests/contract/*.test.ts\" \"tests/integration/*.test.ts\"",
+    "test:e2e": "node tools/build.mjs && node --test tests/e2e/*.test.ts",
+    "lint:contracts": "node tools/lint-contracts.mjs"
+  },
+  "devDependencies": {
+    "@asyncapi/parser": "^3.6.6",
+    "@redocly/cli": "^2.99.0",
+    "@types/express": "^5.0.6",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.7",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "playwright": "1.63.0",
+    "typescript": "~5.9",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "unzipper": "^0.12.5",
+    "uuid": "^11.1.1"
+  }
+}

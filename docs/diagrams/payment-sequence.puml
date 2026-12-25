@@ -1,0 +1,29 @@
+@startuml payment-sequence
+title Fee payment: the browser redirect is never trusted
+skinparam shadowing false
+actor Student
+participant "Payments MFE" as UI
+participant "Payment service" as P
+participant "Provider\n(mock / Chapa test)" as G
+queue "Redis Streams" as B
+participant "Notification" as N
+Student -> UI : Pay fee
+UI -> P : POST /payments {invoiceId}\nIdempotency-Key
+P -> P : reserve pending payment (one per invoice)
+P -> G : initialize(txRef, amount)
+G --> P : checkoutUrl
+P --> UI : 201 {checkoutUrl}
+UI -> G : redirect to hosted checkout
+Student -> G : approve
+G -> P : signed webhook (may be lost or repeated)
+P -> G : verify(txRef)
+G --> P : status, amount, currency
+P -> P : one transaction: payment, invoice, outbox
+P -> B : payment.succeeded (relay)
+B -> N : deliver (at least once)
+N -> N : insert unless event id seen; send e-mail
+G --> UI : return URL ?tx=
+UI -> P : GET /payments/{txRef}
+note right of P : verifies again if still pending
+P --> UI : succeeded
+@enduml

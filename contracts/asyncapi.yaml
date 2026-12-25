@@ -1,0 +1,312 @@
+asyncapi: 3.0.0
+info:
+  title: Portal domain events
+  version: 1.0.0
+  description: Redis Stream portal.events; one consumer group per subscriber; at-least-once delivery, so consumers
+    deduplicate on id.
+channels:
+  portalEvents:
+    address: portal.events
+    messages:
+      CourseEnrolled:
+        $ref: '#/components/messages/CourseEnrolled'
+      CourseDropped:
+        $ref: '#/components/messages/CourseDropped'
+      GradePublished:
+        $ref: '#/components/messages/GradePublished'
+      PaymentSucceeded:
+        $ref: '#/components/messages/PaymentSucceeded'
+      PaymentFailed:
+        $ref: '#/components/messages/PaymentFailed'
+operations:
+  academicPublishes:
+    action: send
+    channel:
+      $ref: '#/channels/portalEvents'
+    summary: Sent by the academic service
+    messages:
+    - $ref: '#/channels/portalEvents/messages/CourseEnrolled'
+    - $ref: '#/channels/portalEvents/messages/CourseDropped'
+    - $ref: '#/channels/portalEvents/messages/GradePublished'
+  paymentsPublishes:
+    action: send
+    channel:
+      $ref: '#/channels/portalEvents'
+    summary: Sent by the payments service
+    messages:
+    - $ref: '#/channels/portalEvents/messages/PaymentSucceeded'
+    - $ref: '#/channels/portalEvents/messages/PaymentFailed'
+  paymentsConsumes:
+    action: receive
+    channel:
+      $ref: '#/channels/portalEvents'
+    summary: Payments creates and cancels invoices
+    messages:
+    - $ref: '#/channels/portalEvents/messages/CourseEnrolled'
+    - $ref: '#/channels/portalEvents/messages/CourseDropped'
+  notificationsConsumes:
+    action: receive
+    channel:
+      $ref: '#/channels/portalEvents'
+    summary: Notifications informs the student
+    messages:
+    - $ref: '#/channels/portalEvents/messages/CourseEnrolled'
+    - $ref: '#/channels/portalEvents/messages/GradePublished'
+    - $ref: '#/channels/portalEvents/messages/PaymentSucceeded'
+    - $ref: '#/channels/portalEvents/messages/PaymentFailed'
+components:
+  messages:
+    CourseEnrolled:
+      name: course.enrolled
+      contentType: application/json
+      payload:
+        type: object
+        additionalProperties: false
+        required:
+        - id
+        - type
+        - version
+        - occurredAt
+        - source
+        - data
+        properties:
+          id:
+            type: string
+            format: uuid
+          type:
+            type: string
+            const: course.enrolled
+          version:
+            type: integer
+            const: 1
+          occurredAt:
+            type: string
+            format: date-time
+          source:
+            type: string
+            const: academic
+          data:
+            type: object
+            additionalProperties: false
+            required:
+            - studentId
+            - courseCode
+            - courseTitle
+            - credits
+            - term
+            properties:
+              studentId:
+                type: string
+              courseCode:
+                type: string
+              courseTitle:
+                type: string
+              credits:
+                type: integer
+              term:
+                type: string
+    CourseDropped:
+      name: course.dropped
+      contentType: application/json
+      payload:
+        type: object
+        additionalProperties: false
+        required:
+        - id
+        - type
+        - version
+        - occurredAt
+        - source
+        - data
+        properties:
+          id:
+            type: string
+            format: uuid
+          type:
+            type: string
+            const: course.dropped
+          version:
+            type: integer
+            const: 1
+          occurredAt:
+            type: string
+            format: date-time
+          source:
+            type: string
+            const: academic
+          data:
+            type: object
+            additionalProperties: false
+            required:
+            - studentId
+            - courseCode
+            - term
+            properties:
+              studentId:
+                type: string
+              courseCode:
+                type: string
+              term:
+                type: string
+    GradePublished:
+      name: grade.published
+      contentType: application/json
+      payload:
+        type: object
+        additionalProperties: false
+        required:
+        - id
+        - type
+        - version
+        - occurredAt
+        - source
+        - data
+        properties:
+          id:
+            type: string
+            format: uuid
+          type:
+            type: string
+            const: grade.published
+          version:
+            type: integer
+            const: 1
+          occurredAt:
+            type: string
+            format: date-time
+          source:
+            type: string
+            const: academic
+          data:
+            type: object
+            additionalProperties: false
+            required:
+            - studentId
+            - courseCode
+            - letter
+            - term
+            properties:
+              studentId:
+                type: string
+              courseCode:
+                type: string
+              letter:
+                type: string
+                enum:
+                - A+
+                - A
+                - A-
+                - B+
+                - B
+                - B-
+                - C+
+                - C
+                - C-
+                - D
+                - F
+              term:
+                type: string
+    PaymentSucceeded:
+      name: payment.succeeded
+      contentType: application/json
+      payload:
+        type: object
+        additionalProperties: false
+        required:
+        - id
+        - type
+        - version
+        - occurredAt
+        - source
+        - data
+        properties:
+          id:
+            type: string
+            format: uuid
+          type:
+            type: string
+            const: payment.succeeded
+          version:
+            type: integer
+            const: 1
+          occurredAt:
+            type: string
+            format: date-time
+          source:
+            type: string
+            const: payments
+          data:
+            type: object
+            additionalProperties: false
+            required:
+            - txRef
+            - studentId
+            - invoiceId
+            - courseCode
+            - amountMinor
+            - currency
+            properties:
+              txRef:
+                type: string
+              studentId:
+                type: string
+              invoiceId:
+                type: string
+              courseCode:
+                type: string
+              amountMinor:
+                type: integer
+              currency:
+                type: string
+    PaymentFailed:
+      name: payment.failed
+      contentType: application/json
+      payload:
+        type: object
+        additionalProperties: false
+        required:
+        - id
+        - type
+        - version
+        - occurredAt
+        - source
+        - data
+        properties:
+          id:
+            type: string
+            format: uuid
+          type:
+            type: string
+            const: payment.failed
+          version:
+            type: integer
+            const: 1
+          occurredAt:
+            type: string
+            format: date-time
+          source:
+            type: string
+            const: payments
+          data:
+            type: object
+            additionalProperties: false
+            required:
+            - txRef
+            - studentId
+            - invoiceId
+            - courseCode
+            - amountMinor
+            - currency
+            properties:
+              txRef:
+                type: string
+              studentId:
+                type: string
+              invoiceId:
+                type: string
+              courseCode:
+                type: string
+              amountMinor:
+                type: integer
+              currency:
+                type: string

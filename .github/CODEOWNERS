@@ -1,0 +1,24 @@
+# Replace @member1..@member6 with GitHub usernames. The last matching line wins.
+* @member1
+/contracts/ @member1
+/shared/ @member1
+/services/identity/ @member1
+/docs/ @member1
+/frontend/shell/ @member2
+/frontend/design-system/ @member2
+/frontend/courses-mfe/ @member3
+/services/academic/ @member3
+/frontend/grades-mfe/ @member4
+/services/reports/ @member4
+/frontend/payments-mfe/ @member5
+/services/payments/ @member5
+/services/notifications/ @member6
+/deploy/ @member6
+/docker-compose.yml @member6
+/.github/ @member6
+/tests/contract/ @member6
+/tests/e2e/ @member6
+/contracts/openapi/academic.yaml @member1 @member3 @member4
+/contracts/openapi/payments.yaml @member1 @member5
+/contracts/openapi/reports.yaml @member1 @member4
+/contracts/openapi/notifications.yaml @member1 @member6

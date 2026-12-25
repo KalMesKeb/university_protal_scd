@@ -1,0 +1,100 @@
+@startuml component
+title University Student Portal: component diagram (lollipop = provided, socket = required)
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam nodesep 45
+skinparam ranksep 70
+skinparam defaultFontName DejaVu Sans
+
+package "Browser (composed at run time)" {
+  [Shell application] as Shell
+  [Courses MFE\n(React)] as CM
+  [Grades MFE\n(Vue)] as GM
+  [Payments MFE\n(Web Components)] as PM
+  [Shared design system] as DS
+  () "IMicroFrontend\n(custom element + meta)" as IMFE
+  () "IPortalContext" as ICTX
+  () "IDesignSystem\n(CSS, ds-* elements)" as IDS
+}
+
+package "Services" {
+  [Identity service] as ID
+  [Academic service] as AC
+  [Payment service\n+ provider adapter] as PAY
+  [Notification component] as NOT
+  [Report component] as REP
+}
+
+() "ISession" as ISession
+() "IJwks" as IJwks
+() "IContacts" as IContacts
+() "IAcademic" as IAcademic
+() "IPayments" as IPayments
+() "INotifications" as INot
+() "IReports" as IRep
+() "IEnrolmentEvents" as EvE
+() "IGradeEvents" as EvG
+() "IPaymentEvents" as EvP
+
+[Redis Streams\n<<reused>>] as Broker
+() "IEventBus" as IBus
+[Payment provider\n<<external: mock / Chapa test>>] as GW
+() "IPaymentProvider" as IProv
+[SMTP server\n<<reused: Mailpit>>] as SMTP
+() "ISmtp" as ISmtp
+
+CM -up- IMFE
+GM -up- IMFE
+PM -up- IMFE
+Shell --( IMFE
+Shell - ICTX
+CM -up-( ICTX
+GM -up-( ICTX
+PM -up-( ICTX
+DS -up- IDS
+Shell --( IDS
+CM --( IDS
+GM --( IDS
+PM --( IDS
+
+ID -up- ISession
+ID - IJwks
+ID -- IContacts
+AC -up- IAcademic
+PAY -up- IPayments
+NOT -up- INot
+REP -up- IRep
+
+Shell --( ISession
+Shell --( INot
+Shell --( IRep
+CM --( IAcademic
+GM --( IAcademic
+GM --( IRep
+PM --( IPayments
+
+AC --( IJwks
+PAY --( IJwks
+NOT --( IJwks
+REP --( IJwks
+NOT --( IContacts
+REP --( IAcademic
+REP --( IPayments
+
+AC -- EvE
+AC -- EvG
+PAY -- EvP
+PAY --( EvE
+NOT --( EvE
+NOT --( EvG
+NOT --( EvP
+
+Broker -up- IBus
+AC --( IBus
+PAY --( IBus
+NOT --( IBus
+GW -up- IProv
+PAY --( IProv
+SMTP -up- ISmtp
+NOT --( ISmtp
+@enduml
