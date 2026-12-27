@@ -1,0 +1,10 @@
+.layout { display: grid; grid-template-columns: 15rem 1fr; min-height: 100vh; }
+.rail { background: var(--rail); color: var(--rail-text); padding: 1.25rem 0; }
+.rail h1 { font-size: 1.2rem; padding: 0 1.25rem; }
+.rail a { display: block; padding: .6rem 1.25rem; color: inherit; text-decoration: none; border-left: 5px solid transparent; }
+.rail a[aria-current="page"] { border-color: var(--mark); background: rgb(255 255 255 / .08); }
+.rail small { display: block; opacity: .7; }
+.content { padding: 1.5rem 2rem 4rem; max-width: 62rem; min-width: 0; }
+.userbar { justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.inbox li { margin-bottom: 1rem; }
+@media (max-width: 45rem) { .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .content { padding: 1rem; } }
