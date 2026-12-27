@@ -1,0 +1,8 @@
+{
+  "modules": [
+    { "id": "courses", "title": "Courses", "team": "Courses team", "entry": "/mfe/courses/main.js", "element": "portal-courses", "roles": ["student", "registrar"] },
+    { "id": "grades", "title": "Grades", "team": "Grades team", "entry": "/mfe/grades/main.js", "element": "portal-grades", "roles": ["student", "registrar"] },
+    { "id": "payments", "title": "Payments", "team": "Payments team", "entry": "/mfe/payments/main.js", "element": "portal-payments", "roles": ["student", "registrar"] },
+    { "id": "insights", "title": "Insights", "team": "Grades team", "entry": "/mfe/grades/main.js", "element": "portal-insights", "roles": ["registrar"] }
+  ]
+}
