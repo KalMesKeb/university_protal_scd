@@ -1,0 +1,167 @@
+# docker compose up --build   ->  portal http://localhost:8080 , captured e-mail http://localhost:8025
+name: university-portal
+services:
+  gateway:
+    image: nginx:1.28-alpine
+    ports:
+      - 8080:8080
+    volumes:
+      - ./deploy/gateway.conf.template:/etc/nginx/templates/default.conf.template:ro
+    environment:
+      RESOLVER: 127.0.0.11
+      SHELL_UPSTREAM: shell:8080
+      DS_UPSTREAM: design-system:8080
+      COURSES_MFE_UPSTREAM: courses-mfe:8080
+      GRADES_MFE_UPSTREAM: grades-mfe:8080
+      PAYMENTS_MFE_UPSTREAM: payments-mfe:8080
+      IDENTITY_UPSTREAM: identity:3000
+      ACADEMIC_UPSTREAM: academic:3000
+      PAYMENTS_UPSTREAM: payments:3000
+      NOTIFICATIONS_UPSTREAM: notifications:3000
+      REPORTS_UPSTREAM: reports:3000
+    restart: unless-stopped
+  shell:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        APP: shell
+    image: portal/shell:1.0.0
+    restart: unless-stopped
+  design-system:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        APP: design-system
+    image: portal/design-system:1.0.0
+    restart: unless-stopped
+  courses-mfe:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        APP: courses-mfe
+    image: portal/courses-mfe:1.0.0
+    restart: unless-stopped
+  grades-mfe:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        APP: grades-mfe
+    image: portal/grades-mfe:1.0.0
+    restart: unless-stopped
+  payments-mfe:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        APP: payments-mfe
+    image: portal/payments-mfe:1.0.0
+    restart: unless-stopped
+  identity:
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args:
+        SERVICE: identity
+    image: portal/identity:1.0.0
+    environment:
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-change-me}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo-pass-123}
+      DB_PATH: /data/identity.db
+    restart: unless-stopped
+    volumes:
+      - identity-data:/data
+  academic:
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args:
+        SERVICE: academic
+    image: portal/academic:1.0.0
+    environment:
+      REDIS_URL: redis://redis:6379
+      IDENTITY_URL: http://identity:3000
+      DB_PATH: /data/academic.db
+    restart: unless-stopped
+    volumes:
+      - academic-data:/data
+    depends_on:
+      - redis
+  payments:
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args:
+        SERVICE: payments
+    image: portal/payments:1.0.0
+    environment:
+      REDIS_URL: redis://redis:6379
+      IDENTITY_URL: http://identity:3000
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+      CHAPA_SECRET_KEY: ${CHAPA_SECRET_KEY:-}
+      CHAPA_WEBHOOK_SECRET: ${CHAPA_WEBHOOK_SECRET:-}
+      DB_PATH: /data/payments.db
+    restart: unless-stopped
+    volumes:
+      - payments-data:/data
+    depends_on:
+      - redis
+  notifications:
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args:
+        SERVICE: notifications
+    image: portal/notifications:1.0.0
+    environment:
+      REDIS_URL: redis://redis:6379
+      IDENTITY_URL: http://identity:3000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-change-me}
+      SMTP_URL: smtp://mailpit:1025
+      DB_PATH: /data/notifications.db
+    restart: unless-stopped
+    volumes:
+      - notifications-data:/data
+    depends_on:
+      - redis
+      - mailpit
+  reports:
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args:
+        SERVICE: reports
+    image: portal/reports:1.0.0
+    environment:
+      IDENTITY_URL: http://identity:3000
+      ACADEMIC_URL: http://academic:3000
+      PAYMENTS_URL: http://payments:3000
+      DB_PATH: /data/reports.db
+    restart: unless-stopped
+    volumes:
+      - reports-data:/data
+  redis:
+    image: redis:7-alpine
+    command:
+      - redis-server
+      - --appendonly
+      - 'yes'
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - 127.0.0.1:8025:8025
+    restart: unless-stopped
+volumes:
+  identity-data: {}
+  academic-data: {}
+  payments-data: {}
+  notifications-data: {}
+  reports-data: {}
+  redis-data: {}
