@@ -1,0 +1,29 @@
+# Single public entry point. Upstreams are variables so that names resolve per request:
+# the gateway starts, and keeps serving, when any one container is down.
+server {
+  listen 8080;
+  server_tokens off;
+  resolver ${RESOLVER} valid=10s;
+  client_max_body_size 32k;
+
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy same-origin always;
+
+  proxy_set_header Host $http_host;
+  proxy_connect_timeout 3s;
+
+  # Allow-list: identity's /internal and /.well-known are reachable only inside the network.
+  location = /api/identity/session { set $up ${IDENTITY_UPSTREAM}; rewrite ^ /session break; proxy_pass http://$up; }
+  location /api/identity/      { return 404; }
+  location /api/academic/      { set $up ${ACADEMIC_UPSTREAM};      rewrite ^/api/academic/(.*)$ /$1 break;      proxy_pass http://$up; }
+  location /api/payments/      { set $up ${PAYMENTS_UPSTREAM};      rewrite ^/api/payments/(.*)$ /$1 break;      proxy_pass http://$up; }
+  location /api/notifications/ { set $up ${NOTIFICATIONS_UPSTREAM}; rewrite ^/api/notifications/(.*)$ /$1 break; proxy_pass http://$up; }
+  location /api/reports/       { set $up ${REPORTS_UPSTREAM};       rewrite ^/api/reports/(.*)$ /$1 break;       proxy_pass http://$up; }
+
+  location /ds/v1/       { set $up ${DS_UPSTREAM};           rewrite ^/ds/v1/(.*)$ /$1 break;       proxy_pass http://$up; }
+  location /mfe/courses/ { set $up ${COURSES_MFE_UPSTREAM};  rewrite ^/mfe/courses/(.*)$ /$1 break; proxy_pass http://$up; }
+  location /mfe/grades/  { set $up ${GRADES_MFE_UPSTREAM};   rewrite ^/mfe/grades/(.*)$ /$1 break;  proxy_pass http://$up; }
+  location /mfe/payments/{ set $up ${PAYMENTS_MFE_UPSTREAM}; rewrite ^/mfe/payments/(.*)$ /$1 break; proxy_pass http://$up; }
+  location /             { set $up ${SHELL_UPSTREAM}; proxy_pass http://$up; }
+}
