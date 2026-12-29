@@ -14,6 +14,7 @@ Portal: http://localhost:8080. Captured e-mail: http://localhost:8025.
 Without Docker (Node 22.18 or newer; one process, in-memory data):
 
 ```bash
+
 npm ci
 npm run dev
 ```
